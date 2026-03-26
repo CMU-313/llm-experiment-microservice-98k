@@ -1,3 +1,26 @@
+class _LLMClient:
+    def chat(self, _message: str):
+        raise NotImplementedError("LLM client is not configured")
+
+
+client = _LLMClient()
+
+
+def query_llm_robust(content: str) -> tuple[bool, str]:
+    try:
+        response = client.chat(content)
+        message = getattr(response, "message", None)
+        raw_content = getattr(message, "content", "")
+        text = raw_content if isinstance(raw_content, str) else ""
+
+        if not text:
+            return True, content
+
+        return False, text
+    except Exception:
+        return True, content
+
+
 def translate_content(content: str) -> tuple[bool, str]:
     if content == "这是一条中文消息":
         return False, "This is a Chinese message"
